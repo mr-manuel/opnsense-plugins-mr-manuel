@@ -6,7 +6,7 @@ PLUGIN_WWW=		https://github.com/mr-manuel/opnsense-plugins-mr-manuel
 PLUGIN_LICENSE=		BSD2CLAUSE
 
 # Plugin ships only PHP/Python/shell, no compiled binaries, so it isn't tied
-# to the FreeBSD ABI of whichever release built it (e.g. the CI VM's 14.2
+# to the FreeBSD ABI of whichever release built it (e.g. the CI VM's 14.x
 # vs. a firewall running a FreeBSD 15-based OPNsense) -- tag it ABI-agnostic
 # so it installs across FreeBSD majors instead of pkg rejecting it as a
 # mismatch.

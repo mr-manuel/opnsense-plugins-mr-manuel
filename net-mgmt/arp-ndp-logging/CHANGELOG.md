@@ -17,6 +17,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Fresh install left the plugin without settings ("Option [] not in
   list" on migration, template error): the default of "Protocols" was
   the label instead of the option value.
+- Install/upgrade did not restart the running service, so it kept
+  running the code of the previous version until the next restart or
+  reboot. It is now restarted when enabled.
 
 ## [0.0.5] - 2026-08-14
 

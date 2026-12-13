@@ -1,0 +1,6 @@
+# Restart the daemon on install/upgrade, otherwise it keeps running the
+# code of the previous version until the next restart or reboot. Only
+# when the service is enabled; a fresh install stays stopped.
+if /usr/local/etc/rc.d/arpndplogging enabled; then
+	/usr/local/etc/rc.d/arpndplogging restart
+fi
