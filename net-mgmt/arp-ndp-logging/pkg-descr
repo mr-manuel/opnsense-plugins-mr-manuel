@@ -7,4 +7,4 @@ webhook notifications for the same event types, resolves hostnames from
 Dnsmasq host overrides and DHCP static mappings before falling back to
 reverse DNS, and includes a Lobby dashboard widget.
 
-WWW: https://github.com/mr-manuel/opnsense_arp-ndp-logging
+WWW: https://github.com/mr-manuel/opnsense-plugins-mr-manuel

@@ -1,12 +1,27 @@
 name: Build and publish pkg repo
 
-# Push a tag like "v1.2.3" to build + publish a release.
-# Use "Run workflow" (workflow_dispatch) to build-and-check without publishing.
+# All plugins are built on every run and published together as ONE signed
+# pkg repository on GitHub Pages. deploy-pages replaces the whole site, so a
+# run must always contain every plugin, never just the one being released.
+# Each plugin's version comes from its own category/name/Makefile.
+#
+# - Pull request / push to master: build only (smoke test, no publish).
+# - Tag "<plugin-name>-<version>" (e.g. arp-ndp-logging-0.1.0): check that
+#   the tag matches that plugin's Makefile, then build and publish all.
+# - "Run workflow" (workflow_dispatch): build, and publish if requested.
 on:
   push:
+    branches:
+      - master
     tags:
-      - "v*"
+      - "*-[0-9]*"
+  pull_request:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish the pkg repository to GitHub Pages"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -22,22 +37,33 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - name: Determine plugin version
-        id: version
+      - name: Check tag against plugin Makefile
+        if: github.ref_type == 'tag'
         run: |
-          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
-            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-          else
-            echo "version=0.0.0-dev" >> "$GITHUB_OUTPUT"
-          fi
+          set -e
+          tag="${GITHUB_REF_NAME}"
+          for mk in */*/Makefile; do
+            name=$(awk -F'=' '/^PLUGIN_NAME=/ { gsub(/[ \t]/, "", $2); print $2 }' "$mk")
+            version=$(awk -F'=' '/^PLUGIN_VERSION=/ { gsub(/[ \t]/, "", $2); print $2 }' "$mk")
+            revision=$(awk -F'=' '/^PLUGIN_REVISION=/ { gsub(/[ \t]/, "", $2); print $2 }' "$mk")
+            pkgversion="${version}"
+            if [ -n "${revision}" ] && [ "${revision}" != "0" ]; then
+              pkgversion="${version}_${revision}"
+            fi
+            if [ "${tag}" = "${name}-${pkgversion}" ]; then
+              echo "Tag ${tag} matches ${mk}"
+              exit 0
+            fi
+          done
+          echo "::error::Tag ${tag} matches no plugin Makefile (expected <PLUGIN_NAME>-<version>, see the Makefile of the plugin)"
+          exit 1
 
       # Building requires FreeBSD's own make (bmake), pkg(8) and tar/sed/gzip
       # from base, which only exist on an actual FreeBSD system. GitHub's
       # hosted runners are Linux/Windows/macOS, so the build -- and the repo
       # signing, which needs the real pkg(8) -- both happen inside a FreeBSD
       # VM rather than on the Ubuntu host.
-      - name: Build and sign package in FreeBSD VM
-        id: build
+      - name: Build and sign packages in FreeBSD VM
         uses: vmactions/freebsd-vm@v1
         with:
           release: "14.2"
@@ -50,18 +76,19 @@ jobs:
             set -e
             git config --global --add safe.directory "${GITHUB_WORKSPACE}"
             cd "${GITHUB_WORKSPACE}"
-            make PLUGIN_VERSION="${{ steps.version.outputs.version }}" package
+            make list
+            make package
             ls -la work/pkg
 
             if [ -n "${PKG_REPO_PRIVATE_KEY}" ]; then
               echo "${PKG_REPO_PRIVATE_KEY}" > /tmp/repo.key
               chmod 600 /tmp/repo.key
-              openssl rsa -in /tmp/repo.key -pubout -out work/pkg/mr-manuel_arp-ndp-logging.pub
+              openssl rsa -in /tmp/repo.key -pubout -out work/pkg/mr-manuel.pub
               pkg repo work/pkg /tmp/repo.key
               rm -f /tmp/repo.key
-              cp repo-conf/mr-manuel_arp-ndp-logging.conf work/pkg/mr-manuel_arp-ndp-logging.conf
+              cp repo-conf/mr-manuel.conf work/pkg/mr-manuel.conf
             else
-              echo "PKG_REPO_PRIVATE_KEY not set, skipping repo signing (fine for a workflow_dispatch smoke test)"
+              echo "PKG_REPO_PRIVATE_KEY not set, skipping repo signing (fine for a smoke test)"
             fi
 
       - name: Upload package artifact
@@ -73,8 +100,12 @@ jobs:
 
   publish:
     needs: build
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.publish)
     runs-on: ubuntu-latest
+    # Only one deploy at a time: every deploy replaces the whole site.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       contents: read
       pages: write
@@ -88,6 +119,10 @@ jobs:
         with:
           name: pkg-build
           path: pkg-repo
+
+      - name: Check repository is signed
+        run: |
+          test -f pkg-repo/mr-manuel.pub || { echo "::error::Unsigned build, refusing to publish (PKG_REPO_PRIVATE_KEY missing?)"; exit 1; }
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

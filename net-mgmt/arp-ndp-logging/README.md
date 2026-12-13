@@ -11,7 +11,7 @@ events by mail and/or webhook, prefers Dnsmasq host overrides and DHCP static
 mappings over reverse DNS when resolving hostnames, and ships a Lobby dashboard
 widget showing the device count and recent activity.
 
-<small>GitHub repository: [mr-manuel/opnsense_arp-ndp-logging](https://github.com/mr-manuel/opnsense_arp-ndp-logging)</small>
+<small>GitHub repository: [mr-manuel/opnsense-plugins-mr-manuel](https://github.com/mr-manuel/opnsense-plugins-mr-manuel) (`net-mgmt/arp-ndp-logging`)</small>
 
 
 ## Disclaimer
@@ -37,24 +37,19 @@ interface.
 
 This was originally developed for submission to the official
 [opnsense/plugins](https://github.com/opnsense/plugins) repository, but will not be
-merged upstream. It is instead published as its own `pkg` repository so it can be
-installed and upgraded like any other OPNsense plugin.
+merged upstream. It is instead published in the
+[mr-manuel `pkg` repository](../../README.md) so it can be installed and upgraded
+like any other OPNsense plugin.
 
 ## Install
 
-One-time setup, done once via SSH/console on each firewall:
-
-```
-fetch -o /usr/local/etc/pkg/repos/mr-manuel_arp-ndp-logging.conf https://mr-manuel.github.io/opnsense_arp-ndp-logging/mr-manuel_arp-ndp-logging.conf
-fetch -o /usr/local/etc/pkg/repos/mr-manuel_arp-ndp-logging.pub https://mr-manuel.github.io/opnsense_arp-ndp-logging/mr-manuel_arp-ndp-logging.pub
-pkg update
-```
-
-After that, `ARP/NDP Logging` shows up under `System` -> `Firmware` -> `Plugins` like
+Add the mr-manuel `pkg` repository once per firewall, as described in the
+[repository README](../../README.md#install). After that, `ARP/NDP Logging` shows up under `System` -> `Firmware` -> `Plugins` like
 any built-in plugin, and can be installed/upgraded/removed entirely from the GUI.
 
 Releases are built and published automatically by
-[GitHub Actions](.github/workflows/build.yml) whenever a `vX.Y.Z` tag is pushed.
+[GitHub Actions](../../.github/workflows/build.yml) whenever an
+`arp-ndp-logging-X.Y.Z` tag is pushed (see the [repository README](../../README.md#releasing)).
 
 ## Config
 

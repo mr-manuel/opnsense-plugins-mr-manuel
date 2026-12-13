@@ -1150,11 +1150,12 @@ def mac_vendor_list_download():
         or (time.time() - os.path.getmtime(MAC_VENDOR_FILE)) > 365 * 86400
     ):
         # Self-hosted mirror (see .github/workflows/update-oui.yml and
-        # Scripts/build-oui-csv.py), refreshed weekly - avoids depending on
+        # net-mgmt/arp-ndp-logging/Scripts/build-oui-csv.py), refreshed
+        # weekly - avoids depending on
         # a third-party site's uptime/format/bot-blocking at runtime.
         url = (
             "https://raw.githubusercontent.com/mr-manuel/"
-            "opnsense_arp-ndp-logging/refs/heads/mac-vendor-database/oui.csv"
+            "opnsense-plugins-mr-manuel/refs/heads/mac-vendor-database/oui.csv"
         )
         try:
             with urllib.request.urlopen(url, timeout=30) as response:
