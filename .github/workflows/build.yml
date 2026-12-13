@@ -64,83 +64,97 @@ jobs:
       # signing, which needs the real pkg(8) -- both happen inside a FreeBSD
       # VM rather than on the Ubuntu host.
       #
-      # release "14" = newest available FreeBSD 14.x. The plugins are built
-      # with PLUGIN_NO_ABI, so the exact minor version does not matter.
+      # cross-platform-actions is used instead of vmactions/freebsd-vm,
+      # whose image downloads (anyvm-org/freebsd-builder) failed with
+      # "618 jwt-not-provided" for every file in December 2026.
       #
-      # The VM image download fails now and then, so the whole step is
-      # retried up to 3 times (a real build error is retried as well).
-      - name: Build and sign packages in FreeBSD VM (attempt 1)
-        id: build1
+      # The newest FreeBSD 14.x image of the builder is resolved first. The
+      # plugins are built with PLUGIN_NO_ABI, so the minor version does not
+      # matter. Starting the VM (image download) is retried up to 3 times;
+      # the build itself runs in a separate step, so a real build error is
+      # not retried.
+      - name: Resolve newest FreeBSD 14.x image
+        id: freebsd
+        env:
+          FREEBSD_MAJOR: "14"
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          version=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" \
+              https://api.github.com/repos/cross-platform-actions/freebsd-builder/releases/latest \
+            | jq -r '.assets[].name' \
+            | sed -n "s/^freebsd-\(${FREEBSD_MAJOR}\.[0-9][0-9]*\)-x86-64\.qcow2$/\1/p" \
+            | sort -t. -k2,2n | tail -1)
+          if [ -z "${version}" ]; then
+            echo "::error::No FreeBSD ${FREEBSD_MAJOR}.x image found"
+            exit 1
+          fi
+          echo "Using FreeBSD ${version}"
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+
+      - name: Start FreeBSD VM (attempt 1)
+        id: vm1
         continue-on-error: true
-        uses: vmactions/freebsd-vm@v1
+        uses: cross-platform-actions/action@v1.8.0
         with:
-          release: "14"
-          usesh: true
-          copyback: true
-          envs: "PKG_REPO_PRIVATE_KEY"
-          prepare: |
-            pkg install -y git openssl
-          run: sh .github/scripts/build-pkg-repo.sh
+          operating_system: freebsd
+          version: ${{ steps.freebsd.outputs.version }}
+          environment_variables: PKG_REPO_PRIVATE_KEY
 
       - name: Wait before retry 1
-        if: steps.build1.outcome == 'failure'
+        if: steps.vm1.outcome == 'failure'
         run: sleep 30
 
-      - name: Build and sign packages in FreeBSD VM (attempt 2)
-        id: build2
-        if: steps.build1.outcome == 'failure'
+      - name: Start FreeBSD VM (attempt 2)
+        id: vm2
+        if: steps.vm1.outcome == 'failure'
         continue-on-error: true
-        uses: vmactions/freebsd-vm@v1
+        uses: cross-platform-actions/action@v1.8.0
         with:
-          release: "14"
-          usesh: true
-          copyback: true
-          envs: "PKG_REPO_PRIVATE_KEY"
-          prepare: |
-            pkg install -y git openssl
-          run: sh .github/scripts/build-pkg-repo.sh
+          operating_system: freebsd
+          version: ${{ steps.freebsd.outputs.version }}
+          environment_variables: PKG_REPO_PRIVATE_KEY
 
       - name: Wait before retry 2
-        if: steps.build2.outcome == 'failure'
+        if: steps.vm2.outcome == 'failure'
         run: sleep 30
 
-      - name: Build and sign packages in FreeBSD VM (attempt 3)
-        id: build3
-        if: steps.build2.outcome == 'failure'
+      - name: Start FreeBSD VM (attempt 3)
+        id: vm3
+        if: steps.vm2.outcome == 'failure'
         continue-on-error: true
-        uses: vmactions/freebsd-vm@v1
+        uses: cross-platform-actions/action@v1.8.0
         with:
-          release: "14"
-          usesh: true
-          copyback: true
-          envs: "PKG_REPO_PRIVATE_KEY"
-          prepare: |
-            pkg install -y git openssl
-          run: sh .github/scripts/build-pkg-repo.sh
+          operating_system: freebsd
+          version: ${{ steps.freebsd.outputs.version }}
+          environment_variables: PKG_REPO_PRIVATE_KEY
 
       - name: Wait before retry 3
-        if: steps.build3.outcome == 'failure'
+        if: steps.vm3.outcome == 'failure'
         run: sleep 30
 
-      - name: Build and sign packages in FreeBSD VM (attempt 4)
-        id: build4
-        if: steps.build3.outcome == 'failure'
+      - name: Start FreeBSD VM (attempt 4)
+        id: vm4
+        if: steps.vm3.outcome == 'failure'
         continue-on-error: true
-        uses: vmactions/freebsd-vm@v1
+        uses: cross-platform-actions/action@v1.8.0
         with:
-          release: "14"
-          usesh: true
-          copyback: true
-          envs: "PKG_REPO_PRIVATE_KEY"
-          prepare: |
-            pkg install -y git openssl
-          run: sh .github/scripts/build-pkg-repo.sh
+          operating_system: freebsd
+          version: ${{ steps.freebsd.outputs.version }}
+          environment_variables: PKG_REPO_PRIVATE_KEY
 
-      - name: Fail if all build attempts failed
-        if: steps.build4.outcome == 'failure'
+      - name: Fail if the FreeBSD VM could not be started
+        if: steps.vm4.outcome == 'failure'
         run: |
-          echo "::error::Build failed in all 4 attempts, see the attempt steps above"
+          echo "::error::FreeBSD VM could not be started after 4 attempts"
           exit 1
+
+      # Files are synced into the VM before and back to the runner after
+      # this step (work/pkg included). PKG_REPO_PRIVATE_KEY is forwarded via
+      # environment_variables of the start step.
+      - name: Build and sign packages in FreeBSD VM
+        shell: cpa.sh {0}
+        run: sh .github/scripts/build-pkg-repo.sh
 
       - name: Upload package artifact
         uses: actions/upload-artifact@v7
