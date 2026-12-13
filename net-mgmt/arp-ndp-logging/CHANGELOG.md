@@ -12,6 +12,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   repository, which publishes all plugins in one `pkg` repository
   (`mr-manuel`). The MAC vendor database is now fetched from there too.
 
+### Fixed
+
+- Fresh install left the plugin without settings ("Option [] not in
+  list" on migration, template error): the default of "Protocols" was
+  the label instead of the option value.
+
 ## [0.0.5] - 2026-08-14
 
 ### Added
