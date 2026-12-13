@@ -1,14 +1,23 @@
 name: Update MAC vendor database
 
 # Independent of releases: keeps a self-hosted mirror of Wireshark's manuf
-# database fresh, so arp-ndp-logging (arpndplogging.py)'s vendor lookup doesn't depend on any
-# third-party site being reachable/unblocked at runtime on the firewall.
+# database fresh, so the vendor lookup of arp-ndp-logging (arpndplogging.py)
+# doesn't depend on any third-party site being reachable/unblocked at
+# runtime on the firewall.
 # Published to the mac-vendor-database branch (not the release pkg repo on
 # GitHub Pages) so this has nothing to do with, and can't break, the actual
 # plugin releases.
+# Also runs when this workflow or the generator script change on master, so
+# the branch is (re)built right away and not only on the next Sunday.
 on:
   schedule:
     - cron: "0 4 * * 0" # weekly, Sunday 04:00 UTC
+  push:
+    branches:
+      - master
+    paths:
+      - .github/workflows/update-oui.yml
+      - net-mgmt/arp-ndp-logging/Scripts/build-oui-csv.py
   workflow_dispatch:
 
 permissions:
