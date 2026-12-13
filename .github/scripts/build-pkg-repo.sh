@@ -35,3 +35,6 @@ if [ -n "${PKG_REPO_PRIVATE_KEY}" ]; then
 else
   echo "PKG_REPO_PRIVATE_KEY not set, skipping repo signing (fine for a smoke test)"
 fi
+
+# Final repo content (meta.conf, packagesite.pkg, key, conf) for the log.
+ls -la work/pkg
