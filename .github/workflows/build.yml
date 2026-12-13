@@ -63,33 +63,84 @@ jobs:
       # hosted runners are Linux/Windows/macOS, so the build -- and the repo
       # signing, which needs the real pkg(8) -- both happen inside a FreeBSD
       # VM rather than on the Ubuntu host.
-      - name: Build and sign packages in FreeBSD VM
+      #
+      # release "14" = newest available FreeBSD 14.x. The plugins are built
+      # with PLUGIN_NO_ABI, so the exact minor version does not matter.
+      #
+      # The VM image download fails now and then, so the whole step is
+      # retried up to 3 times (a real build error is retried as well).
+      - name: Build and sign packages in FreeBSD VM (attempt 1)
+        id: build1
+        continue-on-error: true
         uses: vmactions/freebsd-vm@v1
         with:
-          release: "14.2"
+          release: "14"
           usesh: true
           copyback: true
           envs: "PKG_REPO_PRIVATE_KEY"
           prepare: |
             pkg install -y git openssl
-          run: |
-            set -e
-            git config --global --add safe.directory "${GITHUB_WORKSPACE}"
-            cd "${GITHUB_WORKSPACE}"
-            make list
-            make package
-            ls -la work/pkg
+          run: sh .github/scripts/build-pkg-repo.sh
 
-            if [ -n "${PKG_REPO_PRIVATE_KEY}" ]; then
-              echo "${PKG_REPO_PRIVATE_KEY}" > /tmp/repo.key
-              chmod 600 /tmp/repo.key
-              openssl rsa -in /tmp/repo.key -pubout -out work/pkg/mr-manuel.pub
-              pkg repo work/pkg /tmp/repo.key
-              rm -f /tmp/repo.key
-              cp repo-conf/mr-manuel.conf work/pkg/mr-manuel.conf
-            else
-              echo "PKG_REPO_PRIVATE_KEY not set, skipping repo signing (fine for a smoke test)"
-            fi
+      - name: Wait before retry 1
+        if: steps.build1.outcome == 'failure'
+        run: sleep 30
+
+      - name: Build and sign packages in FreeBSD VM (attempt 2)
+        id: build2
+        if: steps.build1.outcome == 'failure'
+        continue-on-error: true
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: "14"
+          usesh: true
+          copyback: true
+          envs: "PKG_REPO_PRIVATE_KEY"
+          prepare: |
+            pkg install -y git openssl
+          run: sh .github/scripts/build-pkg-repo.sh
+
+      - name: Wait before retry 2
+        if: steps.build2.outcome == 'failure'
+        run: sleep 30
+
+      - name: Build and sign packages in FreeBSD VM (attempt 3)
+        id: build3
+        if: steps.build2.outcome == 'failure'
+        continue-on-error: true
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: "14"
+          usesh: true
+          copyback: true
+          envs: "PKG_REPO_PRIVATE_KEY"
+          prepare: |
+            pkg install -y git openssl
+          run: sh .github/scripts/build-pkg-repo.sh
+
+      - name: Wait before retry 3
+        if: steps.build3.outcome == 'failure'
+        run: sleep 30
+
+      - name: Build and sign packages in FreeBSD VM (attempt 4)
+        id: build4
+        if: steps.build3.outcome == 'failure'
+        continue-on-error: true
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: "14"
+          usesh: true
+          copyback: true
+          envs: "PKG_REPO_PRIVATE_KEY"
+          prepare: |
+            pkg install -y git openssl
+          run: sh .github/scripts/build-pkg-repo.sh
+
+      - name: Fail if all build attempts failed
+        if: steps.build4.outcome == 'failure'
+        run: |
+          echo "::error::Build failed in all 4 attempts, see the attempt steps above"
+          exit 1
 
       - name: Upload package artifact
         uses: actions/upload-artifact@v7
