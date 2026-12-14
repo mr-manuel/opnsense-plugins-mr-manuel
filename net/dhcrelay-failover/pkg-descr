@@ -1,0 +1,9 @@
+DHCRelay Failover watches the central DHCP server behind a DHCP relay. When
+the server stops answering it stops the relay and starts a local DHCP
+server (Kea or Dnsmasq) on the same interface. Once the central server
+has been reachable again for a configurable time it switches back to the
+relay. Supports IPv4 and IPv6 relays, ICMP and DHCP probes, flap
+protection, syslog and mail notifications and manual switching from the
+web GUI.
+
+WWW: https://github.com/mr-manuel/opnsense-plugins-mr-manuel

@@ -1,0 +1,6 @@
+# Restart the daemon on install/upgrade so it runs the new code, and
+# reload syslog so the dhcrelayfailover log target exists.
+/usr/local/sbin/configctl syslog restart > /dev/null
+if /usr/local/etc/rc.d/dhcrelayfailover enabled; then
+	/usr/local/etc/rc.d/dhcrelayfailover restart
+fi

@@ -1,0 +1,124 @@
+<form>
+    <field>
+        <type>header</type>
+        <label>General</label>
+    </field>
+    <field>
+        <id>dhcrelayfailover.general.enabled</id>
+        <label>Enable</label>
+        <type>checkbox</type>
+        <help>Run the failover checker. While disabled, nothing is switched; the current mode stays as it is.</help>
+    </field>
+    <field>
+        <id>dhcrelayfailover.general.interval</id>
+        <label>Check interval (s)</label>
+        <type>text</type>
+        <help>Seconds between checks while the central server answers.</help>
+    </field>
+    <field>
+        <id>dhcrelayfailover.general.failure_interval</id>
+        <label>Check interval after a failure (s)</label>
+        <type>text</type>
+        <help>Seconds between checks in relay mode once a check failed. Set it lower than the check interval to detect an outage faster.</help>
+    </field>
+    <field>
+        <id>dhcrelayfailover.general.failure_threshold</id>
+        <label>Failure threshold</label>
+        <type>text</type>
+        <help>Consecutive failed checks before switching to the fallback DHCP server.</help>
+    </field>
+    <field>
+        <id>dhcrelayfailover.general.failback_minutes</id>
+        <label>Fail-back after (min)</label>
+        <type>text</type>
+        <help>The central server must answer every check for this many minutes before the relay is restored. Any failed check restarts the timer.</help>
+    </field>
+    <field>
+        <id>dhcrelayfailover.general.max_switches_per_hour</id>
+        <label>Max. automatic switches</label>
+        <type>text</type>
+        <help>Flap protection: when this many automatic switches happened within the time window below, the relays stay in fallback mode until the window has passed (DHCP keeps working, only without the central server). 0 disables the limit. Manual switches do not count.</help>
+    </field>
+    <field>
+        <id>dhcrelayfailover.general.flap_window_hours</id>
+        <label>... within (hours)</label>
+        <type>text</type>
+        <help>Time window for the flap protection, in hours.</help>
+    </field>
+    <field>
+        <type>header</type>
+        <label>Fallback DHCP server</label>
+    </field>
+    <field>
+        <id>dhcrelayfailover.general.fallback4</id>
+        <label>IPv4 fallback server</label>
+        <type>dropdown</type>
+        <help>Local DHCP server for IPv4 relays in fallback mode. Kea: add a subnet with a pool for every relayed interface; Kea itself can stay disabled. Dnsmasq: needs a DHCP range per relayed interface and "Strict interface binding" enabled (without it Dnsmasq cannot run next to any relay). The plugin lets the server serve only the interfaces whose relay is down.</help>
+    </field>
+    <field>
+        <id>dhcrelayfailover.general.fallback6</id>
+        <label>IPv6 fallback server</label>
+        <type>dropdown</type>
+        <help>Local DHCPv6 server for IPv6 relays in fallback mode. Same rules as for IPv4.</help>
+    </field>
+    <field>
+        <type>header</type>
+        <label>Notifications</label>
+    </field>
+    <field>
+        <id>dhcrelayfailover.general.notify</id>
+        <label>Mail notification</label>
+        <type>dropdown</type>
+        <help>Every switch is always logged to syslog (Services: DHCRelay Failover: Log File). Mail can use the mail server of Services: Monit or a custom SMTP server.</help>
+    </field>
+    <field>
+        <id>dhcrelayfailover.general.mail_to</id>
+        <label>Recipients</label>
+        <type>select_multiple</type>
+        <style>tokenize</style>
+        <allownew>true</allownew>
+        <help>Comma separated. For Monit mail, empty means the recipients of the enabled Monit alerts.</help>
+    </field>
+    <field>
+        <id>dhcrelayfailover.general.mail_from</id>
+        <label>Sender</label>
+        <type>text</type>
+        <help>Empty: the SMTP user name if it is an address, otherwise dhcrelayfailover@hostname.</help>
+    </field>
+    <field>
+        <id>dhcrelayfailover.general.smtp_host</id>
+        <label>SMTP server</label>
+        <type>text</type>
+        <help></help>
+    </field>
+    <field>
+        <id>dhcrelayfailover.general.smtp_port</id>
+        <label>SMTP port</label>
+        <type>text</type>
+        <help></help>
+    </field>
+    <field>
+        <id>dhcrelayfailover.general.smtp_encryption</id>
+        <label>Encryption</label>
+        <type>dropdown</type>
+        <help></help>
+    </field>
+    <field>
+        <id>dhcrelayfailover.general.smtp_verify</id>
+        <label>Verify certificate</label>
+        <type>checkbox</type>
+        <help>Uncheck to accept a self-signed or otherwise untrusted certificate. The connection is still encrypted, but no longer protected against interception. For Monit mail, the "SSL verify" setting of Monit applies.</help>
+    </field>
+    <field>
+        <id>dhcrelayfailover.general.smtp_username</id>
+        <label>SMTP user name</label>
+        <type>text</type>
+        <help>Empty: no authentication.</help>
+    </field>
+    <field>
+        <id>dhcrelayfailover.general.smtp_password</id>
+        <label>SMTP password</label>
+        <type>password</type>
+        <help></help>
+    </field>
+</form>

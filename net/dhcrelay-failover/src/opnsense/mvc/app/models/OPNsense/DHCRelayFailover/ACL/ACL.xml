@@ -1,0 +1,9 @@
+<acl>
+   <page-dhcrelayfailover>
+      <name>Services: DHCRelay Failover</name>
+      <patterns>
+         <pattern>ui/dhcrelayfailover/*</pattern>
+         <pattern>api/dhcrelayfailover/*</pattern>
+      </patterns>
+   </page-dhcrelayfailover>
+</acl>

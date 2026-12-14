@@ -1,0 +1,30 @@
+<form>
+    <field>
+        <id>monitor.enabled</id>
+        <label>Enabled</label>
+        <type>checkbox</type>
+        <help>Watch this relay. A disabled entry is never switched.</help>
+        <grid_view>
+            <width>6em</width>
+            <type>boolean</type>
+            <formatter>rowtoggle</formatter>
+        </grid_view>
+    </field>
+    <field>
+        <id>monitor.relay</id>
+        <label>Relay (interface)</label>
+        <type>dropdown</type>
+        <help>Relay from Services: DHCRelay. Its interface and destination are used; relays may point to different servers. Relays with the same destination and probe type are checked only once per round.</help>
+    </field>
+    <field>
+        <id>monitor.probe</id>
+        <label>Probe type</label>
+        <type>dropdown</type>
+        <help>ICMP proves the server and the path to it are up. DHCPINFORM (IPv4 only) sends a unicast DHCP request from the interface address and needs an answer from the DHCP service itself; the server needs a scope for that subnet. Use "Run checks now" to verify it first.</help>
+    </field>
+    <field>
+        <id>monitor.description</id>
+        <label>Description</label>
+        <type>text</type>
+    </field>
+</form>

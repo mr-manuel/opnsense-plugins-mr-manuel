@@ -1,0 +1,5 @@
+{% if helpers.exists('OPNsense.dhcrelayfailover.general.enabled') and OPNsense.dhcrelayfailover.general.enabled == '1' %}
+dhcrelayfailover_enable="YES"
+{% else %}
+dhcrelayfailover_enable="NO"
+{% endif %}

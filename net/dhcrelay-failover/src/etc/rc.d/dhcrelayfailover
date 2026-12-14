@@ -1,0 +1,21 @@
+#!/bin/sh
+#
+# PROVIDE: dhcrelayfailover
+# REQUIRE: SERVERS
+# KEYWORD: shutdown
+#
+
+. /etc/rc.subr
+
+name=dhcrelayfailover
+
+rcvar=dhcrelayfailover_enable
+pidfile=/var/run/${name}.pid
+command=/usr/sbin/daemon
+command_args="-f -r -R 10 -P ${pidfile} /usr/local/bin/python3 /usr/local/opnsense/scripts/dhcrelayfailover/dhcrelayfailoverd.py"
+
+load_rc_config ${name}
+
+: ${dhcrelayfailover_enable="NO"}
+
+run_rc_command $1

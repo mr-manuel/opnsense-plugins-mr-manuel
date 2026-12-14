@@ -1,0 +1,8 @@
+<menu>
+    <Services>
+        <DHCRelayFailover VisibleName="DHCRelay Failover" cssClass="fa fa-exchange fa-fw">
+            <Configuration order="10" url="/ui/dhcrelayfailover/"/>
+            <LogFile order="100" VisibleName="Log File" url="/ui/diagnostics/log/core/dhcrelayfailover"/>
+        </DHCRelayFailover>
+    </Services>
+</menu>

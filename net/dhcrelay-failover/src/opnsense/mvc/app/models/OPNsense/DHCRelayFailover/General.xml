@@ -1,0 +1,162 @@
+<model>
+    <mount>//OPNsense/dhcrelayfailover</mount>
+    <description>DHCRelay Failover configuration</description>
+    <version>0.1.0</version>
+    <items>
+        <general>
+            <enabled type="BooleanField">
+                <Default>0</Default>
+                <Required>Y</Required>
+            </enabled>
+            <interval type="IntegerField">
+                <Default>60</Default>
+                <Required>Y</Required>
+                <MinimumValue>10</MinimumValue>
+                <MaximumValue>3600</MaximumValue>
+                <ValidationMessage>Interval needs to be an integer value between 10 and 3600.</ValidationMessage>
+            </interval>
+            <failure_interval type="IntegerField">
+                <Default>60</Default>
+                <Required>Y</Required>
+                <MinimumValue>5</MinimumValue>
+                <MaximumValue>3600</MaximumValue>
+                <ValidationMessage>Interval needs to be an integer value between 5 and 3600.</ValidationMessage>
+            </failure_interval>
+            <failure_threshold type="IntegerField">
+                <Default>3</Default>
+                <Required>Y</Required>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>100</MaximumValue>
+                <ValidationMessage>Threshold needs to be an integer value between 1 and 100.</ValidationMessage>
+            </failure_threshold>
+            <failback_minutes type="IntegerField">
+                <Default>15</Default>
+                <Required>Y</Required>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>1440</MaximumValue>
+                <ValidationMessage>Fail-back time needs to be an integer value between 1 and 1440.</ValidationMessage>
+            </failback_minutes>
+            <max_switches_per_hour type="IntegerField">
+                <Default>4</Default>
+                <Required>Y</Required>
+                <MinimumValue>0</MinimumValue>
+                <MaximumValue>60</MaximumValue>
+                <ValidationMessage>Value needs to be an integer between 0 and 60.</ValidationMessage>
+            </max_switches_per_hour>
+            <flap_window_hours type="IntegerField">
+                <Default>1</Default>
+                <Required>Y</Required>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>168</MaximumValue>
+                <ValidationMessage>Value needs to be an integer between 1 and 168.</ValidationMessage>
+            </flap_window_hours>
+            <fallback4 type="OptionField">
+                <Default>kea</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <kea>Kea DHCPv4</kea>
+                    <dnsmasq>Dnsmasq</dnsmasq>
+                </OptionValues>
+            </fallback4>
+            <fallback6 type="OptionField">
+                <Default>kea</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <kea>Kea DHCPv6</kea>
+                    <dnsmasq>Dnsmasq</dnsmasq>
+                </OptionValues>
+            </fallback6>
+            <notify type="OptionField">
+                <Default>none</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <none>None (syslog only)</none>
+                    <monit>Mail via Monit mail server settings</monit>
+                    <custom>Mail via custom SMTP server</custom>
+                </OptionValues>
+            </notify>
+            <mail_to type="CSVListField">
+                <Required>N</Required>
+            </mail_to>
+            <mail_from type="TextField">
+                <Required>N</Required>
+            </mail_from>
+            <smtp_host type="HostnameField">
+                <Required>N</Required>
+            </smtp_host>
+            <smtp_port type="PortField">
+                <Default>587</Default>
+                <Required>Y</Required>
+            </smtp_port>
+            <smtp_encryption type="OptionField">
+                <Default>starttls</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <none>None</none>
+                    <starttls>STARTTLS</starttls>
+                    <ssl>SSL/TLS</ssl>
+                </OptionValues>
+            </smtp_encryption>
+            <smtp_verify type="BooleanField">
+                <Default>1</Default>
+                <Required>Y</Required>
+            </smtp_verify>
+            <smtp_username type="TextField">
+                <Required>N</Required>
+            </smtp_username>
+            <smtp_password type="TextField">
+                <Required>N</Required>
+            </smtp_password>
+            <!-- bookkeeping of the daemon, not shown in the GUI -->
+            <readme_ack type="BooleanField">
+                <Default>0</Default>
+                <Required>Y</Required>
+            </readme_ack>
+            <kea4_by_plugin type="BooleanField">
+                <Default>0</Default>
+            </kea4_by_plugin>
+            <kea4_saved_interfaces type="TextField"/>
+            <kea6_by_plugin type="BooleanField">
+                <Default>0</Default>
+            </kea6_by_plugin>
+            <kea6_saved_interfaces type="TextField"/>
+            <dnsmasq_by_plugin type="BooleanField">
+                <Default>0</Default>
+            </dnsmasq_by_plugin>
+            <dnsmasq_saved_no_interface type="TextField"/>
+        </general>
+        <monitors>
+            <monitor type="ArrayField">
+                <enabled type="BooleanField">
+                    <Default>1</Default>
+                    <Required>Y</Required>
+                </enabled>
+                <relay type="ModelRelationField">
+                    <Model>
+                        <relays>
+                            <source>OPNsense.DHCRelay.DHCRelay</source>
+                            <items>relays</items>
+                            <display>interface</display>
+                        </relays>
+                    </Model>
+                    <Required>Y</Required>
+                    <Constraints>
+                        <check001>
+                            <ValidationMessage>This relay is already monitored.</ValidationMessage>
+                            <type>UniqueConstraint</type>
+                        </check001>
+                    </Constraints>
+                </relay>
+                <probe type="OptionField">
+                    <Default>icmp</Default>
+                    <Required>Y</Required>
+                    <OptionValues>
+                        <icmp>ICMP echo (ping)</icmp>
+                        <dhcp>DHCPINFORM (IPv4 only)</dhcp>
+                    </OptionValues>
+                </probe>
+                <description type="DescriptionField"/>
+            </monitor>
+        </monitors>
+    </items>
+</model>

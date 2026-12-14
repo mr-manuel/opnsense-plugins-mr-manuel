@@ -23,6 +23,7 @@ You like the project and you want to support me?
 | Plugin | Package | Description |
 | --- | --- | --- |
 | [ARP/NDP Logging](net-mgmt/arp-ndp-logging/README.md) | `os-arp-ndp-logging` | arpwatch alternative: logs new devices and MAC/IP/hostname/interface changes, with mail/webhook notifications |
+| [DHCRelay Failover](net/dhcrelay-failover/README.md) | `os-dhcrelay-failover` | switches from a DHCP relay to a local Kea/Dnsmasq server while the central DHCP server is unreachable, and back |
 
 
 ## Install
